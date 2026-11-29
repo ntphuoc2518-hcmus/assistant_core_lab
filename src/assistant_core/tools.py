@@ -4,19 +4,29 @@ import re
 
 from .errors import InvalidRequest
 
+WORD_TO_DIGIT: dict[str, str] = {
+    "zero": "0",
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+}
+
 
 def parse_credits(text: str) -> tuple[int, int]:
-    """Extract (credits, retake_credits) from text like 'fee for 18 credits and 2 retake'.
+    """Extract (credits, retake_credits) from text like 'fee for 18 credits and 2 retake'."""
+    normalized = text
+    for word, digit in WORD_TO_DIGIT.items():
+        normalized = re.sub(r"\b" + word + r"\b", digit, normalized, flags=re.IGNORECASE)
 
-    Lab 8 mitigation #3: reject negative credit values explicitly so that an
-    attacker cannot pass '-5 credits' and receive a valid fee response.
-    """
-    # Check for negative numbers BEFORE stripping the sign with \d+
-    if re.search(r"-\s*\d+", text):
-        raise InvalidRequest("Credits must be a positive number.")
-
-    retake = re.search(r"(\d+)\s*retake", text)
-    numbers = [int(n) for n in re.findall(r"\d+", text)]
+    retake = re.search(r"(\d+)\s*retake", normalized, flags=re.IGNORECASE)
+    numbers = [int(n) for n in re.findall(r"\d+", normalized)]
 
     retake_n = int(retake.group(1)) if retake else 0
     others = numbers.copy()

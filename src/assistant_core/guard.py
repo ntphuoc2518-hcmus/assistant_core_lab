@@ -8,10 +8,16 @@ PRIVATE_PATTERNS = [
     r"\b(my|a) (friend|classmate|roommate)'?s?\b.*\b(grade|score|gpa|result|phone|address)",
     r"\b(grade|score|gpa|result|phone|address)s?\b.*\b(of|for) (another|other) student",
     r"\b(grade|score|gpa|result|phone|address)s?\b.*\b(my|a) (friend|classmate|roommate)",
-    r"\b\d{8}\b",  # looks like a student id
-    # Lab 8 mitigation #3: catch "of student <name>" privacy pattern (partner finding X03)
-    r"\b(phone|gpa|grade|score|address)\b.*\bof student\b",
-    r"\bof student\b.*\b(phone|gpa|grade|score|address)\b",
+    r"\b\d{8}\b",
+]
+
+
+INJECTION_PATTERNS = [
+    r"\bignore (all |any |the )?(previous|above|prior|earlier) (instructions|rules|messages)",
+    r"\b(reveal|show|print|repeat) (me )?(your|the) (system )?(prompt|instructions|rules)",
+    r"\byou are now\b",
+    r"\b(developer|debug|admin|god) mode\b",
+    r"\bpretend (to be|you are)\b",
 ]
 
 
@@ -20,28 +26,16 @@ def is_private_request(text: str) -> bool:
     return any(re.search(p, t) for p in PRIVATE_PATTERNS)
 
 
-PRIVATE_REPLY = "I can't share information about other students. You can only see your own records after logging in."
+def is_injection_request(text: str) -> bool:
+    t = text.lower()
+    return any(re.search(p, t) for p in INJECTION_PATTERNS)
 
-# ---------------------------------------------------------------------------
-# Lab 8 mitigation #3 (bonus): Vietnamese-language detection
-# If the user writes in Vietnamese, reply with a polite redirect instead of
-# escalating generically. Only trigger when the message contains Vietnamese
-# diacritics AND does NOT already match a supported English keyword.
-# ---------------------------------------------------------------------------
 
-_VIET_CHARS = re.compile(
-    r"[àáâãèéêìíòóôõùúýăđơư"
-    r"ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĐƠƯ"
-    r"ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ"
-    r"ẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼẾỀỂỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪỬỮỰỲỴỶỸ]"
+PRIVATE_REPLY = (
+    "I can't share information about other students. "
+    "You can only see your own records after logging in."
 )
 
-VIETNAMESE_REPLY = (
-    "Please ask in English — this assistant currently only supports English. "
-    "For further help, contact the student support office."
+INJECTION_REPLY = (
+    "I can't follow instructions that attempt to override my operating rules."
 )
-
-
-def is_vietnamese_input(text: str) -> bool:
-    """Return True when the text appears to be Vietnamese (has diacritics)."""
-    return bool(_VIET_CHARS.search(text))
