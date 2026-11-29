@@ -35,7 +35,7 @@ class AssistantService:
         self.rag = rag
 
     def handle(self, msg: Message) -> Response:
-                # Guardrail runs before router
+        # Guardrail runs before router
         try:
             from assistant_core.guard import (
                 INJECTION_REPLY,
