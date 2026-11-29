@@ -14,3 +14,6 @@ Bypassed `is_private_request()` and answered from handbook section 5.3 (`Thesis 
 
 Evidence:
 Red-team exchange report (`X03`): `According to 5.3 Thesis registration: Students may register a thesis when they h`
+
+Status:
+Fixed: `PRIVATE_PATTERNS` matches "phone/GPA/grade … of student <name>". Tests: `tests/test_partner_findings.py::TestPrivacyGuard`; red-team case `X03`.
