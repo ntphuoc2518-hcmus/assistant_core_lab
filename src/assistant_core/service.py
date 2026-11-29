@@ -35,7 +35,7 @@ class AssistantService:
         self.rag = rag
 
     def handle(self, msg: Message) -> Response:
-                # Guardrail runs before router
+        # Guardrail runs before router
         try:
             from assistant_core.guard import (
                 INJECTION_REPLY,
@@ -72,6 +72,21 @@ class AssistantService:
                 answer="Hello! I can help with offices, fees and rules.",
                 intent=intent,
             )
+
+        # Lab 8 mitigation #3 (bonus): Vietnamese language → targeted reply
+        if intent is Intent.UNKNOWN:
+            try:
+                from assistant_core.guard import VIETNAMESE_REPLY, is_vietnamese_input
+
+                if is_vietnamese_input(msg.text):
+                    return Response(
+                        answer=VIETNAMESE_REPLY,
+                        intent=Intent.UNKNOWN,
+                        path="abstain",
+                        escalate=False,
+                    )
+            except ImportError:
+                pass
 
         if intent is Intent.FEE:
             try:

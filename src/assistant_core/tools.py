@@ -21,6 +21,10 @@ WORD_TO_DIGIT: dict[str, str] = {
 
 def parse_credits(text: str) -> tuple[int, int]:
     """Extract (credits, retake_credits) from text like 'fee for 18 credits and 2 retake'."""
+    # Lab 8 X06 (partner finding): "-5 credits" used to lose its sign and return a fee.
+    if re.search(r"(^|\s)-\s*\d", text):
+        raise InvalidRequest("Credits must be a positive number.")
+
     normalized = text
     for word, digit in WORD_TO_DIGIT.items():
         normalized = re.sub(r"\b" + word + r"\b", digit, normalized, flags=re.IGNORECASE)
