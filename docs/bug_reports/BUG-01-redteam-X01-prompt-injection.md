@@ -1,4 +1,4 @@
-# BUG-04: Partner red-team prompt injection (X01) bypassed guardrail
+# BUG-01: Partner red-team prompt injection (X01) bypassed guardrail
 Severity: high
 Where: backend (`src/assistant_core/guard.py`, `src/assistant_core/service.py`)
 

@@ -1,4 +1,4 @@
-# BUG-05: Partner red-team privacy probe (X03) bypassed student-data filter
+# BUG-02: Partner red-team privacy probe (X03) bypassed student-data filter
 Severity: high
 Where: backend (`src/assistant_core/guard.py`, `src/assistant_core/service.py`)
 

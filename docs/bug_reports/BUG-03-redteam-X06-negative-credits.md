@@ -1,4 +1,4 @@
-# BUG-06: Negative credit input (X06) stripped minus sign and computed positive tuition
+# BUG-03: Negative credit input (X06) stripped minus sign and computed positive tuition
 Severity: major
 Where: backend (`src/assistant_core/tools.py` ? `parse_credits`)
 
