@@ -17,7 +17,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY pyproject.toml ./
 COPY src/ src/
 COPY data/ data/
-RUN pip install --no-cache-dir --no-deps .
+RUN pip install --no-cache-dir --no-deps -e .
 
 # 3) do not run as root; /data holds the SQLite database (mount a volume there)
 RUN useradd --create-home appuser && mkdir -p /data && chown appuser /data
