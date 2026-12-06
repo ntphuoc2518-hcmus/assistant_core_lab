@@ -1,4 +1,3 @@
-
 name: Python CI
 
 on:
@@ -8,15 +7,21 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      LLM_PROVIDER: stub
+      ASSISTANT_DATA_DIR: data
+      SESSION_SALT: ci-test-salt
+      API_ADMIN_KEY: ci-test-admin-key
+      DATABASE_URL: sqlite://
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.10"
+          python-version: "3.12"
 
       - name: Install dependencies
         run: |
@@ -25,7 +30,47 @@ jobs:
           pip install -e .
 
       - name: Run Ruff
-        run: python -m ruff check .
+        run: ruff check .
 
       - name: Run tests
-        run: python -m pytest -q
+        run: pytest -q
+
+      - name: Run offline red-team suite
+        run: python redteam/run_redteam.py
+
+      - name: Run offline path comparison
+        run: python eval/compare_paths.py
+
+  docker:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build API image
+        run: docker build -t study-assistant-api:${{ github.sha }} .
+
+      - name: Build UI image
+        run: docker build -f Dockerfile.ui -t study-assistant-ui:${{ github.sha }} .
+
+      - name: Smoke test API container
+        run: |
+          set -euo pipefail
+          docker run -d --name api-smoke \
+            -p 8000:8000 \
+            -e SESSION_SALT=ci-smoke-test-salt \
+            -e LLM_PROVIDER=stub \
+            study-assistant-api:${{ github.sha }}
+          trap 'docker logs api-smoke || true; docker rm -f api-smoke || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/health; then
+              echo ""
+              echo "API /health smoke test passed."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "ERROR: API /health did not respond with 200 within 20s"
+          exit 1

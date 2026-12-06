@@ -21,7 +21,7 @@ def home() -> dict:
 # P2: a path parameter. Visit http://127.0.0.1:8000/hello/Lan
 @app.get("/hello/{name}")
 def hello(name: str) -> dict:
-    return {"message": f"Hello, {name}! Welcome to Docker 1.1."}
+    return {"message": f"Hello, {name}!"}
 
 
 # P3: a query parameter. Visit http://127.0.0.1:8000/square?n=7
